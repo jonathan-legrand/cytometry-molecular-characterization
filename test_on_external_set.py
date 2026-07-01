@@ -35,7 +35,7 @@ high = cmap(1.0)
 colors = [low, high]
 tubes = ("A", "B", "C")
 plots_path = Path(config["PLOT_PATH"])
-disp_tubes = tubes # Controls which trees we want to plot
+disp_tubes = ("A",) # Controls which trees we want to plot
 
 def replace_text(obj):
         import re
@@ -89,6 +89,7 @@ if __name__ == "__main__":
     estimator = tuner.estimator_
     estimator_dct = name_to_dict(estimator_name)
     target_col = estimator_dct["predict"]
+    filter_npm = estimator_dct["filternpm"]
     n_cells = eval(estimator_dct["ncells"])
 
     # Compute prediction scores
@@ -149,7 +150,7 @@ if __name__ == "__main__":
             + agg[(col, "std")].round(3).astype(str)
             + "]"
         )
-    result.to_csv(f"output/inference-scores_predict-{target_col}_ncells-{n_cells}_nseeds-{n_seeds}.csv")
+    result.to_csv(f"output/inference-scores_predict-{target_col}_ncells-{n_cells}_nseeds-{n_seeds}_filternpm-{filter_npm}.csv")
 
 
     # Show histogram of predictions and tuned threhsold
@@ -226,7 +227,7 @@ if __name__ == "__main__":
     )
     annotator.configure(**configuration).apply_test(
     ).annotate()
-    plt.savefig(plots_path / f"fig-tubes_predict-{target_col}_ncells-{n_cells}.png")
+    plt.savefig(plots_path / f"fig-tubes_predict-{target_col}_ncells-{n_cells}_filternpm-{filter_npm}.png")
     
     # Export classification df
     meta["z_hat"] = y_proba[:, 1]
@@ -294,7 +295,7 @@ if __name__ == "__main__":
 
 
         plt.savefig(
-            plots_path / f"fig-biplots_predict-{target_col}_ncells-{n_cells}_nseeds-{n_seeds}.png",
+            plots_path / f"fig-biplots_predict-{target_col}_ncells-{n_cells}_nseeds-{n_seeds}_filternpm-{filter_npm}.pdf",
             bbox_inches="tight"
         )
         plt.close()
@@ -337,6 +338,6 @@ if __name__ == "__main__":
                 ha='left'
             )
             fig.show()
-        plt.savefig(f"plots/tree_target-{target_col}_tubes-{disp_tubes}_nseeds-{n_seeds}.png", dpi=1000, bbox_inches="tight")
+        plt.savefig(f"plots/tree_target-{target_col}_tubes-{disp_tubes}_nseeds-{n_seeds}_filternpm-{filter_npm}.pdf", dpi=1000, bbox_inches="tight")
         plt.close()
 

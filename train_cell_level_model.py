@@ -25,6 +25,7 @@ config = get_config()
 DATAPATH = Path(config["FCS_PATH"])
 timestamp = datetime.now().strftime('%Y%m%d_%H%M%S')
 WITH_TABULAR = False
+FILTER_NPM = False
 
 cols = ("age", "Blastes moelle osseuse (%)")
 
@@ -45,7 +46,7 @@ if __name__ == "__main__":
         resample_cells=False,
         target_col=target_col,
         scaler=None,
-        filter_npm=False
+        filter_npm=FILTER_NPM
     )
     X, y, metadata = fetch_X_y_meta(dataset)
     
@@ -74,7 +75,8 @@ if __name__ == "__main__":
         ncells=n_cells,
         withtab=WITH_TABULAR,
         clf=cell_clf_name,
-        stamp=timestamp
+        stamp=timestamp,
+        filternpm=FILTER_NPM
     )
     print(logname)
 
