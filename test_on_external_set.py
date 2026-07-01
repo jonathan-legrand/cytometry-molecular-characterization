@@ -294,7 +294,7 @@ if __name__ == "__main__":
 
 
         plt.savefig(
-            plots_path / f"fig-biplots_predict-{target_col}_ncells-{n_cells}",
+            plots_path / f"fig-biplots_predict-{target_col}_ncells-{n_cells}_nseeds-{n_seeds}.png",
             bbox_inches="tight"
         )
         plt.close()
@@ -337,6 +337,6 @@ if __name__ == "__main__":
                 ha='left'
             )
             fig.show()
-        plt.savefig(f"plots/tree_target-{target_col}_tubes-{disp_tubes}.png", dpi=1000, bbox_inches="tight")
+        plt.savefig(f"plots/tree_target-{target_col}_tubes-{disp_tubes}_nseeds-{n_seeds}.png", dpi=1000, bbox_inches="tight")
         plt.close()
 
