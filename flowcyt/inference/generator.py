@@ -10,7 +10,9 @@ from sklearn.metrics import roc_auc_score
 from flowcyt.cnn import CytoNet, AttentionCytoNet, ModelWrapper
 from flowcyt.dataset import LABEL_MAPPING, CytoSubset
 from flowcyt.inference.inference import get_fold_path, load_best, plot_resample_preds, tune_threshold
-from flowcyt.utils import name_to_dict
+from flowcyt.utils import name_to_dict, get_config
+
+config = get_config()
 
 def get_run_config(expname):
     dct = name_to_dict(expname)
@@ -34,7 +36,7 @@ def gen_model_and_test(
     model_spec = run_config["model_spec"]
 
     sfk = StratifiedKFold(
-            n_splits=10,
+            n_splits=config["N_SPLITS"],
             shuffle=True,
             random_state=2025
         )

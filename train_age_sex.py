@@ -45,7 +45,7 @@ pipe = make_pipeline(
 )
 
 sfk = StratifiedKFold(
-        n_splits=10,
+        n_splits=config["N_SPLITS"],
         shuffle=True,
         random_state=2025
 )
@@ -57,7 +57,8 @@ if __name__ == "__main__":
     logname = build_name(
     "age, sex, blast percentage",
     predict=target_col,
-    stamp=timestamp
+    stamp=timestamp,
+    nsplits=config["N_SPLITS"]
     )
     logpath = Path("prediction") / logname
     os.makedirs(logpath, exist_ok=True)

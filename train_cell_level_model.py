@@ -24,13 +24,14 @@ rng = np.random.default_rng(seed=1234)
 config = get_config()
 DATAPATH = Path(config["FCS_PATH"])
 timestamp = datetime.now().strftime('%Y%m%d_%H%M%S')
-WITH_TABULAR = False
+WITH_TABULAR = True
 FILTER_NPM = False
+N_SPLITS = config["N_SPLITS"]
 
 cols = ("age", "Blastes moelle osseuse (%)")
 
 sfk = StratifiedKFold(
-        n_splits=10,
+        n_splits=N_SPLITS,
         shuffle=True,
         random_state=2025
 )
@@ -62,7 +63,7 @@ if __name__ == "__main__":
             )
     
     patient_clf = make_pipeline(
-        CytoScaler(),
+        #CytoScaler(),
         patient_predictor
     )
     patient_predictor_name = patient_predictor.__class__.__name__.lower()
@@ -76,7 +77,8 @@ if __name__ == "__main__":
         withtab=WITH_TABULAR,
         clf=cell_clf_name,
         stamp=timestamp,
-        filternpm=FILTER_NPM
+        filternpm=FILTER_NPM,
+        nsplits=N_SPLITS
     )
     print(logname)
 

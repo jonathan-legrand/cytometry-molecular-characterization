@@ -6,7 +6,7 @@ from pathlib import Path
 import sys
 import os
 
-from flowcyt.utils import name_to_dict
+from flowcyt.utils import name_to_dict, get_config
 from flowcyt.results import lazy_load_folds
 from flowcyt.evaluation import shorten, FoldResults
 from sklearn.metrics import roc_auc_score
@@ -21,6 +21,8 @@ def extract_tags(name):
     return name.split("_")[0] + " (predict " + dct["predict"] + ")"
 
 df = {}
+config = get_config()
+N_SPLITS = config["N_SPLITS"]
 
 if __name__ == "__main__":
     # Pos arg
@@ -28,23 +30,35 @@ if __name__ == "__main__":
 
     if TARGET_COL == "NPM":
         # For NPM
-        expnames = [
-            "age, sex, blast percentage_predict-NPM_stamp-20260421_155233",
-            "finalrepo_predict-NPM_configname-huaspossiblenotab_nparams-726_stamp-20260421_155442",
-            "finalrepo_predict-NPM_configname-huaspossible_nparams-738_stamp-20260421_151856",
-            "cell-level-model_predict-NPM_ncells-10000_withtab-False_clf-decisiontreeclassifier_stamp-20260421_171507",
-            "cell-level-model_predict-NPM_ncells-10000_withtab-True_clf-decisiontreeclassifier_stamp-20260421_175049"
+        #expnames = [
+        #    "age, sex, blast percentage_predict-NPM_stamp-20260421_155233",
+        #    "finalrepo_predict-NPM_configname-huaspossiblenotab_nparams-726_stamp-20260421_155442",
+        #    "finalrepo_predict-NPM_configname-huaspossible_nparams-738_stamp-20260421_151856",
+        #    "cell-level-model_predict-NPM_ncells-10000_withtab-False_clf-decisiontreeclassifier_stamp-20260421_171507",
+        #    "cell-level-model_predict-NPM_ncells-10000_withtab-True_clf-decisiontreeclassifier_stamp-20260421_175049"
+        #]
+        # Sensitivity analysis
+        [
+
         ]
         title = "$NPM1$-mutated AML prediction"
         letter = "A"
     elif TARGET_COL == "FLT3":
         # For FLT3
+        #expnames = [
+        #    "age, sex, blast percentage_predict-FLT3_stamp-20260701_140446",
+        #    "huaspossiblenotab_predict-FLT3_configname-huaspossiblenotab_nparams-726_stamp-20260702_104909",
+        #    "huaspossible_predict-FLT3_configname-huaspossible_nparams-738_stamp-20260701_140936",
+        #    "cell-level-model_predict-FLT3_ncells-10000_withtab-False_clf-decisiontreeclassifier_stamp-20260701_162409_filternpm-False",
+        #    "cell-level-model_predict-FLT3_ncells-10000_withtab-True_clf-decisiontreeclassifier_stamp-20260701_173321_filternpm-False"
+        #]
+        # Sensitivity analysis
         expnames = [
-            "age, sex, blast percentage_predict-FLT3_stamp-20250603_103945",
-            "huaspossible_predict-FLT3_configname-huaspossiblenotab_nparams-726_stamp-20260108_181644",
-            "huaspossible_predict-FLT3_configname-huaspossible_nparams-738_stamp-20260108_164152",
-            "cell-level-model_predict-FLT3_ncells-10000_withtab-False_clf-decisiontreeclassifier_pooling-max_stamp-20260114_130040",
-            "cell-level-model_predict-FLT3_ncells-10000_withtab-True_clf-decisiontreeclassifier_pooling-max_stamp-20260114_162408",
+            "age, sex, blast percentage_predict-FLT3_stamp-20261201_142953_nsplits-5",
+            "sensitivityanalysis_predict-FLT3_configname-huaspossiblenotab_nparams-726_nsplits-5_stamp-20261201_142831",
+            "sensitivityanalysis_predict-FLT3_configname-huaspossible_nparams-738_nsplits-5_stamp-20261202_105706",
+            "cell-level-model_predict-FLT3_ncells-10000_withtab-False_clf-decisiontreeclassifier_stamp-20261201_171713_filternpm-False_nsplits-5",
+            "cell-level-model_predict-FLT3_ncells-10000_withtab-True_clf-decisiontreeclassifier_stamp-20261201_173117_filternpm-False_nsplits-5"
         ]
         title = "$FLT3$-ITD AML prediction"
         letter = "B"
@@ -63,7 +77,7 @@ if __name__ == "__main__":
     classifications_list = []
     for expname in expnames:
         exppath = Path("prediction") / expname
-        fold_output = tuple(lazy_load_folds(exppath))
+        fold_output = tuple(lazy_load_folds(exppath, n_folds=eval(name_to_dict(expname)["nsplits"])))
         scores = []
         scores_aug = []
         test_time_aug = False
@@ -82,7 +96,7 @@ if __name__ == "__main__":
 
     df = pd.DataFrame(df)
 
-    df["fold"] = list(range(10))
+    df["fold"] = list(range(N_SPLITS))
 
     classifications = pd.concat(classifications_list)
 
@@ -271,5 +285,9 @@ if __name__ == "__main__":
     )
 
     ax.set_yticks([i/5 for i in range(3,6)])
-    plt.savefig(f"plots/{title}.svg", dpi=1000)
+    output_path = Path("plots") / f"{title}.svg"
+    plt.savefig(output_path, dpi=1000, bbox_inches="tight")
     plt.close()
+    print(f"plot exported to {output_path}")
+
+# %%

@@ -209,6 +209,7 @@ if __name__ == "__main__":
         predict=target_col,
         configname=config_name,
         nparams=nparams,
+        nsplits=config["N_SPLITS"],
         stamp=timestamp
     )
     print(logname)
@@ -226,7 +227,7 @@ if __name__ == "__main__":
     print_training_params(mock_X, y)
     
     sfk = StratifiedKFold(
-        n_splits=10,
+        n_splits=config["N_SPLITS"],
         shuffle=True,
         random_state=2025
     )
